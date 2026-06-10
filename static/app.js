@@ -298,33 +298,69 @@ sender === user
 </div>
 `;
 }
-
 function sendMessage(){
 
+    console.log("STEP1: sendMessage called");
+
     const input =
-    document.getElementById(
-        "msg-input"
-    );
+    document.getElementById("msg-input");
 
     const text =
     input.value.trim();
 
+    console.log("STEP2: text =", text);
+
     if(!text){
+        console.log("STEP3: empty text");
         return;
     }
 
-   if(
-    !ws ||
-    ws.readyState !== WebSocket.OPEN
-){
-    console.log(
-        "WebSocket not connected"
+    if(!ws){
+        console.log("STEP4: ws is null");
+        return;
+    }
+
+    console.log("STEP5: websocket state =", ws.readyState);
+
+    ws.send(
+        JSON.stringify({
+            type:"message",
+            user:user,
+            message:text
+        })
     );
-    return;
+
+    console.log("STEP6: message sent");
+
+    input.value="";
 }
 
-    input.value = "";
-}
+// function sendMessage(){
+
+//     const input =
+//     document.getElementById(
+//         "msg-input"
+//     );
+
+//     const text =
+//     input.value.trim();
+
+//     if(!text){
+//         return;
+//     }
+
+//    if(
+//     !ws ||
+//     ws.readyState !== WebSocket.OPEN
+// ){
+//     console.log(
+//         "WebSocket not connected"
+//     );
+//     return;
+// }
+
+//     input.value = "";
+// }
 
 document
 .getElementById("msg-input")
