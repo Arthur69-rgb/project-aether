@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Project Aether</title>
+  <link rel="stylesheet" href="/static/style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet"/>
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div id="login-screen" class="login-screen">
+  <div class="login-bg-grid"></div>
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="logo-icon">⬡</div>
+      <h1>PROJECT AETHER</h1>
+      <p class="login-sub">SECURE ENCRYPTED CHANNEL</p>
+    </div>
+    <div class="form-group">
+      <label>NODE NAME</label>
+      <div class="input-wrap">
+        <span class="input-icon">👤</span>
+        <input id="node-name" type="text" placeholder="Enter your node name" autocomplete="off"/>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>ACCESS CODE</label>
+      <div class="input-wrap">
+        <span class="input-icon">🔒</span>
+        <input id="access-code" type="password" placeholder="Enter access code" autocomplete="off"/>
+        <button class="toggle-pw" onclick="togglePw()">👁</button>
+      </div>
+    </div>
+    <div id="login-error" class="login-error hidden">Invalid access code.</div>
+    <button class="btn-establish" onclick="login()">
+      ESTABLISH LINK &nbsp;→
+    </button>
+    <div class="link-status">
+      <span class="dot waiting"></span> LINK STATUS: WAITING
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app" class="app hidden">
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="tb-item">
+        <span class="tb-label">SESSION ID</span>
+        <span class="tb-val cyan" id="session-id">—</span>
+      </div>
+      <div class="tb-item">
+        <span class="tb-label">STATUS</span>
+        <span class="tb-val green" id="conn-status">CONNECTING...</span>
+      </div>
+    </div>
+    <div class="topbar-center">
+      <h2 class="app-title">PROJECT AETHER</h2>
+      <p class="app-sub">— SECURE ENCRYPTED CHANNEL —</p>
+    </div>
+    <div class="topbar-right">
+      <div class="tb-item">
+        <span class="tb-label">NODES ONLINE</span>
+        <span class="tb-val cyan" id="nodes-online">0</span>
+      </div>
+      <div class="tb-item">
+        <span class="tb-label">LATENCY</span>
+        <span class="tb-val green" id="latency">—</span>
+      </div>
+      <div class="tb-item">
+        <span class="tb-label">UPTIME</span>
+        <span class="tb-val cyan" id="uptime">00:00:00</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <div class="main-layout">
+    <!-- LEFT PANEL -->
+    <aside class="left-panel">
+      <div class="panel-section">
+        <div class="panel-heading"><span>🔒</span> NODE ACCESS</div>
+        <div class="info-row"><span class="info-label">NODE NAME</span></div>
+        <div class="node-name-display" id="display-node-name">—</div>
+      </div>
+
+      <div class="panel-section">
+        <div class="panel-heading"><span class="icon-nodes">⬡</span> NODES</div>
+        <ul class="node-list" id="node-list"></ul>
+      </div>
+
+      <div class="globe-wrap">
+        <div class="globe">
+          <div class="globe-ring ring1"></div>
+          <div class="globe-ring ring2"></div>
+          <div class="globe-core"></div>
+          <div class="globe-pulse"></div>
+        </div>
+      </div>
+
+      <div class="footer-copy">© PROJECT AETHER 2026 | ALL RIGHTS RESERVED</div>
+    </aside>
+
+    <!-- CENTER: CHAT -->
+    <section class="chat-area">
+      <!-- CHANNEL INFO BAR -->
+      <div class="channel-info-bar">
+        <div class="ci-item">
+          <div class="ci-nodes-label">NODES</div>
+        </div>
+        <div class="ci-divider"></div>
+        <div class="ci-item"><span class="ci-icon">📡</span><span class="ci-label">CHANNEL INFO</span></div>
+        <div class="ci-item"><span class="ci-icon">🔐</span><span class="ci-label">ENCRYPTION</span><span class="ci-val">AES-256-GCM</span></div>
+        <div class="ci-item"><span class="ci-icon">🔒</span><span class="ci-label">CHANNEL</span><span class="ci-val">PRIVATE</span></div>
+        <div class="ci-item"><span class="ci-icon">📦</span><span class="ci-label">DATA PACKETS</span><span class="ci-val cyan" id="packet-count">0</span></div>
+        <div class="ci-item"><span class="ci-icon">⏱</span><span class="ci-label">UPTIME</span><span class="ci-val cyan" id="uptime2">00:00:00</span></div>
+      </div>
+
+      <!-- MESSAGES -->
+      <div class="messages" id="messages">
+        <div class="channel-established-badge">
+          <div class="ce-line"></div>
+          <span class="ce-text">CHANNEL ESTABLISHED</span>
+          <div class="ce-line"></div>
+        </div>
+        <div class="date-badge" id="date-badge"></div>
+      </div>
+
+      <!-- TYPING INDICATOR -->
+      <div class="typing-indicator hidden" id="typing-indicator">
+        <span class="ti-dots">• • •</span> <span id="typing-name">OMEGA</span> IS TYPING... <span class="ti-dots">• • •</span>
+      </div>
+
+      <!-- INPUT -->
+      <div class="input-bar">
+        <button class="attach-btn">📎</button>
+        <input id="msg-input" type="text" placeholder="Transmit your message..." autocomplete="off"
+          onkeydown="if(event.key==='Enter') sendMessage()"/>
+        <button class="send-btn" onclick="sendMessage()">SEND</button>
+        <button class="voice-btn">🎙</button>
+      </div>
+    </section>
+
+    <!-- RIGHT DECORATIVE PANEL -->
+    <aside class="right-panel">
+      <div class="planet-wrap">
+        <div class="planet"></div>
+        <div class="planet-glow"></div>
+        <div class="stars" id="stars"></div>
+        <button class="expand-btn" onclick="toggleExpand()">⤢</button>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
