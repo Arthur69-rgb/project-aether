@@ -197,53 +197,36 @@ function connectWebSocket(){
         );
     };
 
-    ws.onmessage = (event)=>{
+ws.onmessage = (event) => {
 
-        const data =
-        JSON.parse(event.data);
+    console.log("RAW MESSAGE:", event.data);
 
-        if(data.type==="typing"){
+    let data;
 
-            if(data.user===user){
-                return;
-            }
+    try {
+        data = JSON.parse(event.data);
+    } catch (e) {
+        console.error("INVALID JSON:", event.data);
+        return;
+    }
 
-            document
-            .getElementById(
-                "typing-name"
-            )
-            .textContent =
-            data.user;
+    if(data.type === "typing"){
+        if(data.user === user) return;
 
-            document
-            .getElementById(
-                "typing-indicator"
-            )
-            .classList
-            .remove("hidden");
+        document.getElementById("typing-name").textContent = data.user;
+        document.getElementById("typing-indicator").classList.remove("hidden");
 
-            setTimeout(()=>{
+        setTimeout(() => {
+            document.getElementById("typing-indicator").classList.add("hidden");
+        }, 1500);
 
-                document
-                .getElementById(
-                    "typing-indicator"
-                )
-                .classList
-                .add("hidden");
+        return;
+    }
 
-            },1500);
-
-            return;
-        }
-
-        if(data.type==="message"){
-
-            addMessage(
-                data.user,
-                data.message
-            );
-        }
-    };
+    if(data.type === "message"){
+        addMessage(data.user, data.message);
+    }
+};
 
     ws.onclose = ()=>{
 
@@ -300,67 +283,28 @@ sender === user
 }
 function sendMessage(){
 
-    console.log("STEP1: sendMessage called");
+    const input = document.getElementById("msg-input");
+    const text = input.value.trim();
 
-    const input =
-    document.getElementById("msg-input");
+    if(!text) return;
 
-    const text =
-    input.value.trim();
-
-    console.log("STEP2: text =", text);
-
-    if(!text){
-        console.log("STEP3: empty text");
+    if(!ws || ws.readyState !== WebSocket.OPEN){
+        console.log("WebSocket not connected");
         return;
     }
 
-    if(!ws){
-        console.log("STEP4: ws is null");
-        return;
-    }
+    const payload = {
+        type: "message",
+        user: user,
+        message: text
+    };
 
-    console.log("STEP5: websocket state =", ws.readyState);
+    ws.send(JSON.stringify(payload));
 
-    ws.send(
-        JSON.stringify({
-            type:"message",
-            user:user,
-            message:text
-        })
-    );
+    addMessage(user, text);
 
-    console.log("STEP6: message sent");
-
-    input.value="";
+    input.value = "";
 }
-
-// function sendMessage(){
-
-//     const input =
-//     document.getElementById(
-//         "msg-input"
-//     );
-
-//     const text =
-//     input.value.trim();
-
-//     if(!text){
-//         return;
-//     }
-
-//    if(
-//     !ws ||
-//     ws.readyState !== WebSocket.OPEN
-// ){
-//     console.log(
-//         "WebSocket not connected"
-//     );
-//     return;
-// }
-
-//     input.value = "";
-// }
 
 document
 .getElementById("msg-input")
