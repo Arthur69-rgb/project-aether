@@ -313,22 +313,26 @@ function sendMessage(){
         return;
     }
 
-    ws.send(
-        JSON.stringify({
-            type:"message",
-            user:user,
-            message:text
-        })
+   if(
+    !ws ||
+    ws.readyState !== WebSocket.OPEN
+){
+    console.log(
+        "WebSocket not connected"
     );
+    return;
+}
 
     input.value = "";
 }
 
-document.addEventListener(
+document
+.getElementById("msg-input")
+.addEventListener(
     "input",
     ()=>{
 
-        if(!ws){
+        if(!ws || ws.readyState !== WebSocket.OPEN){
             return;
         }
 
